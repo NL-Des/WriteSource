@@ -1,6 +1,6 @@
 # Outillage Go (`tools/`)
 
-À lire pour lancer ou modifier les commandes `write` (lint, index, conversion des RFC, détection des mises à jour, serveur MCP), ou pour connaître les écarts avec l'outillage de CyberSource.
+À lire pour lancer ou modifier les commandes `write` (lint, index, conversion des RFC, contrôle des textes convertis, détection des mises à jour, serveur MCP), ou pour connaître les écarts avec l'outillage de CyberSource.
 
 ```mermaid
 flowchart LR
@@ -11,6 +11,8 @@ flowchart LR
     SRC[rfcN.txt<br/>+ rfc-index.txt] --> R[write rfc]
     ENT --> R
     R --> TX
+    CACHE[_cache/<br/>copie de la source] --> C[write controle]
+    TX --> C
     WEB[sites officiels] --> MJ[write maj]
     TX --> MJ
     TX[_textes/] --> M
@@ -28,6 +30,7 @@ Un seul binaire `write` :
 | `write lint` | valide le frontmatter des entrées (champs obligatoires, valeurs autorisées, dossier cohérent avec le type, nom unique dans la base) et celui des textes de `_textes/` (mentions de licence, licence de l'entrée en liste blanche, `format uniquement` pour une licence ND) ; avertit d'une vérification de plus de 12 mois et d'une section géante (titres avalés) |
 | `write index` | génère `catalogue.md` (versionné, lecture humaine) ; une IA passe par le serveur MCP |
 | `write rfc` | convertit les RFC (`rfcN.txt`) des entrées `10-referentiels/rfc-N.md` en textes `_textes/rfc-N.md`, avec les mentions de licence, l'annexe d'exigences BCP 14 et les relations figées ; `--statut` vérifie le corpus d'après un `rfc-index.txt` récent ; règles : [textes-integraux.md](textes-integraux.md#rfc) |
+| `write controle` | compare les titres d'un texte converti par Claude (`_textes/<nom>.md`) à ceux de sa source (Markdown, reStructuredText, AsciiDoc ou HTML, lue dans `_cache/`) : même nombre attendu, sans compter le titre du document ; code 1 en cas d'écart, avec le premier titre qui diffère ; règles : [textes-integraux.md](textes-integraux.md#conversion-et-contrôle) |
 | `write maj` | signale les documents officiels modifiés depuis leur conversion (PDF par empreinte, statut des RFC, tags GitHub) ; télécharge sur demande ; ne modifie aucun texte. Repris tel quel de CyberSource : sa réécriture pour suivre les commits des dépôts sources est prévue à l'étape 6.9 du plan |
 | `write mcp` | serveur MCP `writesource` en lecture seule (outils `rechercher`, `lire_entree`, `lire_texte`, `exigences`), déclaré dans `.mcp.json` |
 
@@ -42,6 +45,7 @@ go run ./cmd/write lint                       # valide toutes les entrées ; cod
 go run ./cmd/write index                      # écrit catalogue.md
 go run ./cmd/write rfc --source <dossier>     # convertit les entrées RFC sans texte (--force, --sortie, numéros)
 go run ./cmd/write rfc --statut --source <dossier>  # RFC de la base plus en vigueur
+go run ./cmd/write controle <nom> <fichier source>…  # titres du texte converti comparés à la source
 go run ./cmd/write maj [-v] [--seulement pdf|rfc|github]  # documents modifiés depuis leur conversion (réseau)
 go run ./cmd/write mcp                        # serveur MCP sur stdin/stdout (lancé par le client IA)
 gofmt -l . && go vet ./... && go test -race ./...   # vérifications et tests (sans réseau)
@@ -51,7 +55,7 @@ gofmt -l . && go vet ./... && go test -race ./...   # vérifications et tests (s
 - Les valeurs autorisées sont codées dans `tools/internal/schema`. Un test échoue si elles divergent des tableaux *Types*, *Domaines*, *Usages* et *Champs* de [frontmatter.md](frontmatter.md), ou de la *Liste blanche* de [licences.md](licences.md) : après un ajout là-bas, il faut mettre à jour le code.
 - Les synonymes de recherche (`tools/internal/textes/synonymes.go`) doivent figurer dans la section 3 de [lexique.md](lexique.md) : un test le vérifie.
 - **Intégration continue** : `.github/workflows/ci.yml` lance `gofmt`, `go vet`, `go test -race`, `write lint` et vérifie que `catalogue.md` est à jour, à chaque push et à chaque pull request.
-- **Jeu de requêtes de référence** (`tools/internal/mcpserver/reference_test.go`) : recherches sur le vrai corpus, avec les documents attendus dans les premiers rangs et la taille maximale des réponses. Il s'ignore tant que `_textes/` ne contient aucun texte, et sera rempli au MVP (étape 6.4), avec au moins une requête par usage.
+- **Jeu de requêtes de référence** (`tools/internal/mcpserver/reference_test.go`) : recherches sur le vrai corpus, avec les documents attendus dans les premiers rangs et la taille maximale des réponses. Il s'ignore tant que `_textes/` ne contient aucun texte ; depuis l'import de SemVer, il tourne sur le vrai corpus avec ses requêtes génériques, et sera rempli au MVP (étape 6.4), avec au moins une requête par usage.
 
 ## Serveur MCP
 - `rechercher` : recherche classée par pertinence (BM25), paginée ; filtres `domaines`, `type`, `usage`, `licence`, `source`, `langue` ; `dans_textes` cherche aussi dans les textes intégraux ; synonymes français-anglais.
@@ -70,11 +74,12 @@ gofmt -l . && go vet ./... && go test -race ./...   # vérifications et tests (s
 | Liste de veille | `60-veille/sources.md`, ignorée par le lint | supprimée |
 | Annexe des RFC | « Annexe CyberSource — Exigences BCP 14 » | « Annexe WriteSource — Exigences BCP 14 » |
 | Synonymes | vocabulaire de la sécurité | vocabulaire du métier de développeur |
+| Contrôle des textes convertis | — (seuls des PDF et des RFC) | `write controle` |
 | Jeu de référence | une vingtaine de requêtes sur le corpus | vide jusqu'au MVP |
 | Intégration continue | `.github/workflows/ci.yml` | même fichier, adapté à `write` |
 
 ## Feuille de route
 - **Étape 6.2** : copie et adaptation de l'outillage, contrôle de licence, filtres `usage` et `licence`. ✅
-- **Étape 6.3** : contrôle de la conversion (nombre de titres comparé à la source).
+- **Étape 6.3** : contrôle de la conversion (`write controle`), `version_document` obligatoire, premier texte converti (SemVer 2.0.0). ✅
 - **Étape 6.4** : jeu de requêtes de référence (au moins une par usage).
 - **Étape 6.9** : `write maj` centré sur les commits des dépôts sources, et skill `maj-docs`.

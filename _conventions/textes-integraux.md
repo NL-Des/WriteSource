@@ -16,7 +16,7 @@ Vérifié par `write lint` :
 ---
 entree: 10-referentiels/semver.md                     # obligatoire : chemin de l'entrée
 texte_source: https://github.com/semver/semver/blob/v2.0.0/semver.md   # URL du texte officiel (ou pdf)
-version_document: "2.0.0, commit 1a2b3c4"             # facultatif : version ou commit importé
+version_document: "2.0.0, commit 1a2b3c4"             # obligatoire : version ou commit importé
 attribution: "Tom Preston-Werner, Semantic Versioning 2.0.0"   # obligatoire
 licence_lien: https://creativecommons.org/licenses/by/3.0/     # obligatoire
 modifications: "converti en Markdown ; traduction française officielle"  # obligatoire
@@ -25,7 +25,7 @@ converti_le: 2026-12-11                               # obligatoire : date de co
 ```
 
 - **`pdf` ou `texte_source`** : un texte a **exactement un** des deux champs, avec une URL `http(s)`. `texte_source` désigne le texte officiel (fichier d'un dépôt au tag ou au commit importé, page HTML, `rfcN.txt`) ; `pdf` un PDF officiel. Une source Markdown officielle est préférée à un PDF ou à du HTML généré.
-- **`version_document`** : version publiée, ou commit importé quand la source n'a pas de version (guides de style). C'est ce qui permet à `write maj` de signaler un texte en retard (étape 6.9 du plan).
+- **`version_document`** (obligatoire) : version publiée et, pour une source tirée d'un dépôt, commit importé ; commit seul quand la source n'a pas de version (guides de style). C'est ce qui permet à `write maj` de signaler un texte en retard (étape 6.9 du plan).
 - **`empreinte_pdf`** : SHA-256 du PDF converti, seulement avec `pdf` ; calculé par `write maj --initialiser <nom>`, jamais écrit à la main.
 - **Mentions de licence** (décision D5) :
   - `attribution` : auteurs et titre, tels que la source demande à être cités ;
@@ -35,6 +35,8 @@ converti_le: 2026-12-11                               # obligatoire : date de co
 
 ## Corps
 Il suit la structure du document. Les chapitres deviennent des titres `##`, les sous-parties `###`, et ainsi de suite jusqu'à `######`. Le texte avant le premier titre devient la section « Préambule », sauf si le document a déjà son propre préambule ou sa propre introduction.
+
+Le **titre du document** (« Semantic Versioning 2.0.0 ») n'est pas repris comme titre : il devient le `titre` de l'entrée. Les autres titres sont **tous** gardés, et il n'en est ajouté aucun : `write controle` vérifie que le texte en a autant que la source (voir [Conversion et contrôle](#conversion-et-contrôle)).
 
 ## Règles communes
 - **Mot pour mot** : le texte est repris tel quel, fautes du document original comprises. On ne reformule pas, on ne résume pas.
@@ -48,22 +50,86 @@ Il suit la structure du document. Les chapitres deviennent des titres `##`, les 
 - **Langue** : un texte reste dans sa langue. Une traduction officielle est un texte distinct, avec sa propre entrée (Q3 de [plan.md](../plan.md)).
 
 ## Règles par format source
-À compléter à l'étape 6.3 du plan, avec un exemple de référence par format.
+Chaque format a son exemple de référence : la même petite source dans les quatre formats (`tools/internal/controle/testdata/sources/exemple.*`), et le texte converti attendu (`tools/internal/controle/testdata/repo/_textes/exemple.md`). Le premier texte réel, `_textes/semver.md`, sert d'exemple complet pour le Markdown.
 
 ### Markdown
-Sources : SemVer, Keep a Changelog, Rust, TypeScript Handbook. La conversion se limite à normaliser les titres, retirer la navigation propre au site (front matter du générateur, inclusions, menus) et réécrire les liens internes.
+Sources : SemVer, Keep a Changelog, Rust, TypeScript Handbook, Google Code Review Guide.
+- **Titres** : un titre souligné (`===` ou `---` sous le texte, style setext) devient un titre `##`, au niveau qu'impose la règle du [Corps](#corps). Les titres `#` sont décalés d'autant.
+- **À retirer** : le front matter du générateur de site (`---` ou `+++` en tête), les inclusions et balises du générateur (`{% include %}`, `{{< shortcode >}}`), les menus et liens de navigation (« Next », « Back to top »).
+- **Listes numérotées** : une liste écrite `1.`, `1.`, `1.` est numérotée explicitement (`1.`, `2.`, `3.`). Le rendu est le même, et la règle devient citable par son numéro.
+- **À garder tel quel** : les retours à la ligne des paragraphes, les liens externes, le HTML inclus quand il porte du contenu (tableaux, `<details>`).
+- Espaces de fin de ligne retirées.
+
+```markdown
+Summary                         →   ## Summary
+-------
+1. MAJOR version …              →   1. MAJOR version …
+1. MINOR version …              →   2. MINOR version …
+```
 
 ### reStructuredText
-Sources : PEP. Règles à définir : titres soulignés, directives (`.. code-block::`, `.. note::`), rôles (`:pep:`, `:func:`), tableaux.
+Sources : PEP.
+- **Titres** : le niveau suit l'ordre d'apparition des styles d'ornement (souligné seul, ou surligné et souligné), comme dans docutils. Le premier style rencontré donne `##`, sauf s'il ne sert qu'au titre du document.
+- **En-tête des PEP** (`PEP:`, `Title:`, `Author:`…) : retiré. Le numéro et le titre vont dans l'entrée, la version dans `version_document`. Les noms et adresses des auteurs ne sont pas repris (données personnelles, comme pour les RFC) ; `attribution` nomme les auteurs tels que la PEP demande à être citée.
+- **Directives** :
+  - `.. code-block:: python` et un paragraphe terminé par `::` deviennent un bloc de code délimité, avec le langage quand il est connu ;
+  - `.. note::`, `.. warning::` et les autres encadrés deviennent une citation `> **Note** : …` ;
+  - `.. contents::` et `.. sectnum::` sont retirés (le sommaire vient de `lire_texte`).
+- **Rôles** : `:pep:`8`` devient `PEP 8`, avec un lien si la PEP est dans la base ; `:func:`len`` et les autres rôles de code deviennent `` `len` ``.
+- **Tableaux** (simples `===` ou en grille `+---+`) : un tableau Markdown, ou un bloc de code si une cellule contient plusieurs paragraphes.
+- **Liens** : `` `texte <url>`_ `` et les cibles `.. _nom: url` deviennent des liens Markdown en ligne.
+
+```rst
+Code Lay-out                    →   ## Code Lay-out
+============
+Indentation                     →   ### Indentation
+-----------
+.. code-block:: python          →   ```python
+                                    …
+                                    ```
+```
 
 ### AsciiDoc
-Sources : Zalando RESTful API Guidelines. Règles à définir : titres `=`, blocs délimités, attributs, inclusions, identifiants de règles (`[#123]`).
+Sources : Zalando RESTful API Guidelines.
+- **Titres** : `=` est le titre du document, `==` devient `##`, `===` devient `###`, et ainsi de suite.
+- **Inclusions** : les fichiers inclus (`include::chapitre.adoc[]`) sont convertis à leur place, dans l'ordre. À `write controle`, on passe le fichier principal puis chaque fichier inclus, dans l'ordre de lecture.
+- **Attributs** : les déclarations (`:toc:`, `:nom: valeur`) sont retirées, et chaque référence `{nom}` est remplacée par sa valeur.
+- **Blocs délimités** : `----` (code) et `....` (littéral) deviennent des blocs de code, avec le langage de `[source,json]`. `====` (exemple) et `****` (encadré) deviennent une citation, et `____` une citation. Les commentaires `//` et `////` sont retirés.
+- **Encadrés** `NOTE:`, `TIP:`, `WARNING:` : une citation `> **Note** : …`.
+- **Identifiants de règles** : une règle numérotée (`[#118]` devant un titre, ou un titre `== {MUST} … [#118]`) garde son numéro en tête de titre (`### 118 — MUST use lowercase…`), pour que `lire_texte` la renvoie seule. Le schéma d'identifiant est noté dans [lexique.md](lexique.md).
+- **Ancres et renvois** : `<<ancre,texte>>` devient un lien vers la section du texte.
+
+```asciidoc
+[#118]                          →   ### 118 — MUST use snake_case for property names
+=== {MUST} use snake_case …
+```
 
 ### HTML
-Sources : WCAG, Google AIP, guides publiés seulement en HTML. Règles à définir : extraction du contenu principal, tableaux, encadrés, ancres des critères.
+Sources : WCAG, Google AIP, guides publiés seulement en HTML.
+- **Contenu principal seulement** : on part de l'élément `<main>` (ou, à défaut, de l'article). L'en-tête, les menus, la barre latérale, le pied de page, les scripts et les styles sont retirés. `write controle` ne compte que les titres de `<main>` quand la page en a un.
+- **Titres** : `<h1>` est le titre du document, `<h2>` devient `##`, et ainsi de suite. Le texte du titre est repris sans ses balises internes, et les entités sont décodées (`&#39;` donne `'`).
+- **Ancres** : l'`id` d'un titre qui sert d'identifiant (critère WCAG `1.4.3`, AIP-121) est repris en tête du titre (`### 1.4.3 Contrast (Minimum)`).
+- **Tableaux** : un tableau Markdown ; un tableau à cellules fusionnées ou imbriquées reste en HTML.
+- **Encadrés** (`<aside>`, `class="note"`) : une citation `> **Note** : …`.
+- **Code** : `<pre><code class="language-x">` devient un bloc délimité ```` ```x ````.
+- **Liens** : les liens relatifs deviennent des URL absolues de la source (voir [Règles communes](#règles-communes)).
+
+```html
+<main>                          →   (le contenu de main seulement)
+<h2 id="intro">Introduction</h2> →  ## Introduction
+<pre><code class="language-json">   ```json
+```
 
 ## Conversion et contrôle
-- **Contrôle après conversion** : `write lint` doit passer sans erreur ; `lire_texte` doit renvoyer un sommaire conforme à la table des matières de la source. Un contrôle automatique du nombre de titres par rapport à la source est prévu à l'étape 6.3 du plan.
+- **Contrôle des titres** : `write controle <nom> <fichier source>…` compare les titres de `_textes/<nom>.md` à ceux des fichiers source (copie locale dans `_cache/`), lus dans l'ordre donné. Le format est déduit de l'extension (`.md`, `.rst`, `.adoc`, `.html`). Les titres placés dans un bloc de code ou un commentaire ne comptent pas, ni, en HTML, ceux qui sont hors de `<main>`. Le titre du document n'est pas compté quand c'est le seul titre de niveau 1 et qu'il vient en premier. Les deux nombres doivent être égaux, sinon la commande sort avec le code 1 et désigne le premier titre qui diffère. La comparaison des titres ignore la casse, les accents, la ponctuation et la numérotation. Une source découpée en pages (Code Review Guide) se contrôle en passant toutes ses pages, dans l'ordre.
+
+  ```bash
+  cd tools
+  go run ./cmd/write controle semver ../_cache/semver/semver.md
+  # semver : 17 titres dans la source, 17 dans le texte : conforme
+  ```
+
+- **Contrôle après conversion** : `write controle` et `write lint` doivent passer sans erreur, et `lire_texte` doit renvoyer un sommaire conforme à la table des matières de la source.
 - **Mise à jour** : `write maj` signale les textes en retard sur leur source ; rien n'est téléchargé ni reconverti sans accord.
 
 ## RFC
