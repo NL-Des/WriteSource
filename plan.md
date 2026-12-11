@@ -181,7 +181,7 @@ On part de celui de CyberSource (`titre`, `type`, `organisme`, `lien`, `domaines
 
 **Types** : `guide` · `referentiel` · `style` (guide de style d'un langage) · `modele` (gabarit) · `ouvrage` (livre ou site sous copyright).
 
-**Domaines** (liste initiale, à figer dans `_conventions/frontmatter.md`) : `revue`, `tests`, `git`, `versions`, `documentation`, `architecture`, `api`, `methode`, `qualite`, `accessibilite`, `ecoconception`, `observabilite`, `langage-go`, `langage-ts`, `langage-python`, `langage-rust`.
+**Domaines** (liste initiale, à figer dans `_conventions/frontmatter.md`) : `revue`, `tests`, `git`, `versions`, `documentation`, `architecture`, `api`, `formats` (formats de données des RFC : JSON, CSV, dates, URI, UUID), `methode`, `qualite`, `accessibilite`, `ecoconception`, `observabilite`, `langage-go`, `langage-ts`, `langage-python`, `langage-rust`.
 
 Règles de lint :
 - une entrée qui a un texte intégral doit avoir une licence figurant dans la liste blanche définie dans `_conventions/licences.md` (licences qui autorisent la redistribution, éventuellement non commerciale, D2) ;
