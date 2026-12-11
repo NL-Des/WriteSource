@@ -6,7 +6,9 @@ Ce dépôt réunit deux sortes de contenus, sous des licences différentes.
 1. Outillage et documents propres au projet
    Le code de tools/, les conventions (_conventions/), les modèles d'entrée
    (_templates/), les gabarits de 40-modeles/ et les documents de la racine.
-   Licence : à définir (aucune licence n'est encore accordée).
+   Licence : aucune pour le moment. Tous droits réservés : ce code et ces
+   documents peuvent être consultés, mais pas réutilisés ni modifiés sans
+   l'accord de l'auteur.
    L'outillage est dérivé de celui de CyberSource, du même auteur.
 
 2. Textes intégraux (_textes/)
