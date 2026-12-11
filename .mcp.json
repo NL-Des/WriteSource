@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "writesource": {
+      "command": "go",
+      "args": ["-C", "tools", "run", "./cmd/write", "mcp"]
+    }
+  }
+}

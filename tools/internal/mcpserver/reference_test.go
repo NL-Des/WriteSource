@@ -1,0 +1,130 @@
+package mcpserver
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"writesource/tools/internal/repo"
+)
+
+// Jeu de requêtes de référence sur le vrai corpus : il protège le classement
+// (poids, pénalités, dédoublonnage, synonymes) contre une régression
+// silencieuse. Ignoré si le corpus n'est pas présent.
+
+// maxReponse borne la taille d'une réponse JSON (en caractères) : Claude Code
+// rejette une réponse d'outil au-delà d'environ 25 000 tokens.
+const maxReponse = 100000
+
+// corpus renvoie la racine du vrai dépôt, ou ignore le test.
+func corpus(t *testing.T) string {
+	t.Helper()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := repo.FindRoot(wd)
+	if err != nil {
+		t.Skip("corpus absent :", err)
+	}
+	if tx, err := filepath.Glob(filepath.Join(r, "_textes", "*.md")); err != nil || len(tx) == 0 {
+		t.Skip("corpus sans textes intégraux")
+	}
+	return r
+}
+
+// taille vérifie qu'une réponse reste sous maxReponse.
+func taille(t *testing.T, nom string, v any) {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(b) > maxReponse {
+		t.Errorf("%s : réponse de %d caractères (maximum %d)", nom, len(b), maxReponse)
+	}
+}
+
+type attenduTexte struct {
+	entree  string // entrée du texte attendu
+	rang    int    // rang maximal dans Textes (1 = premier)
+	section string // si non vide : fragment du titre d'une section renvoyée
+	// premiere : si non vide, fragment du titre de la meilleure section.
+	premiere string
+	// sansBiblio : aucune section « References » parmi les sections renvoyées.
+	sansBiblio bool
+}
+
+type casReference struct {
+	nom     string
+	q       Query
+	entrees map[string]int // entrée attendue → rang maximal dans Resultats
+	textes  []attenduTexte
+}
+
+// casReferences : à remplir au MVP (étape 6.4 de plan.md), avec au moins
+// une requête par usage (code, relecture, bilan). Seules restent les
+// requêtes dont seule la taille de la réponse compte.
+var casReferences = []casReference{
+	{nom: "must", q: Query{Texte: "must", DansTextes: true}},
+	{nom: "sans filtre", q: Query{}},
+	{nom: "page maximale", q: Query{Limite: LimiteMax}},
+}
+
+func TestReferenceRecherche(t *testing.T) {
+	root := corpus(t)
+	for _, c := range casReferences {
+		t.Run(c.nom, func(t *testing.T) {
+			r, err := Search(root, c.q)
+			if err != nil {
+				t.Fatal(err)
+			}
+			taille(t, c.nom, r)
+			for chemin, max := range c.entrees {
+				rang := 0
+				for i, s := range r.Resultats {
+					if s.Chemin == chemin {
+						rang = i + 1
+						break
+					}
+				}
+				if rang == 0 || rang > max {
+					t.Errorf("entrée %s : rang %d, attendu ≤ %d (rang 0 = absente de la page)", chemin, rang, max)
+				}
+			}
+			for _, a := range c.textes {
+				rang := 0
+				var tr TexteResult
+				for i, x := range r.Textes {
+					if x.Entree == a.entree {
+						rang, tr = i+1, x
+						break
+					}
+				}
+				if rang == 0 || rang > a.rang {
+					t.Errorf("texte %s : rang %d, attendu ≤ %d", a.entree, rang, a.rang)
+					continue
+				}
+				var titres []string
+				for _, s := range tr.Sections {
+					titres = append(titres, s.Titre)
+				}
+				if a.section != "" && !strings.Contains(strings.Join(titres, "\n"), a.section) {
+					t.Errorf("texte %s : aucune section « %s » parmi %q", a.entree, a.section, titres)
+				}
+				if a.premiere != "" && (len(titres) == 0 || !strings.Contains(titres[0], a.premiere)) {
+					t.Errorf("texte %s : meilleure section %q, attendu « %s »", a.entree, titres, a.premiere)
+				}
+				if a.sansBiblio {
+					for _, ti := range titres {
+						if strings.Contains(ti, "References") {
+							t.Errorf("texte %s : liste de références renvoyée %q", a.entree, titres)
+						}
+					}
+				}
+			}
+		})
+	}
+}
