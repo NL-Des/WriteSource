@@ -64,10 +64,30 @@ type casReference struct {
 	textes  []attenduTexte
 }
 
-// casReferences : à remplir au MVP (étape 6.4 de plan.md), avec au moins
-// une requête par usage (code, relecture, bilan). Seules restent les
-// requêtes dont seule la taille de la réponse compte.
+// casReferences : au moins une requête par usage (code, relecture, bilan),
+// enrichies à chaque import (étape 6.5 de plan.md).
 var casReferences = []casReference{
+	// Usage code : SemVer.
+	{nom: "code : versionnage sémantique (synonyme)", q: Query{Texte: "versionnage sémantique"},
+		entrees: map[string]int{"10-referentiels/semver.md": 1}},
+	{nom: "code : dépréciation dans SemVer", q: Query{Texte: "deprecating", DansTextes: true},
+		textes: []attenduTexte{{entree: "10-referentiels/semver.md", rang: 1, premiere: "deprecating functionality"}}},
+	// Usage relecture : Google Code Review Guide.
+	{nom: "relecture : code review", q: Query{Texte: "code review"},
+		entrees: map[string]int{"20-guides/google-code-review-guide.md": 1}},
+	{nom: "relecture : relecture de code (synonyme)", q: Query{Texte: "relecture de code"},
+		entrees: map[string]int{"20-guides/google-code-review-guide.md": 1}},
+	{nom: "relecture : petits changements", q: Query{Texte: "small CLs", DansTextes: true},
+		textes: []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1, section: "Small CLs"}}},
+	{nom: "relecture : sévérité des commentaires", q: Query{Texte: "\"comment severity\"", DansTextes: true},
+		textes: []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1, premiere: "Label comment severity"}}},
+	{nom: "relecture : demande de fusion (synonyme CL)", q: Query{Texte: "demande de fusion", DansTextes: true},
+		textes: []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1}}},
+	// Usage bilan : modèle de bilan d'étape.
+	{nom: "bilan : bilan d'étape", q: Query{Texte: "bilan d'étape"},
+		entrees: map[string]int{"40-modeles/bilan-etape.md": 1}},
+	{nom: "bilan : filtre usage", q: Query{Usage: "bilan"},
+		entrees: map[string]int{"40-modeles/bilan-etape.md": 2, "10-referentiels/semver.md": 2}},
 	{nom: "must", q: Query{Texte: "must", DansTextes: true}},
 	{nom: "sans filtre", q: Query{}},
 	{nom: "page maximale", q: Query{Limite: LimiteMax}},
