@@ -1,5 +1,6 @@
 ---
 entree: 10-referentiels/valide.md
+version_document: v1.0
 pdf: https://example.org/valide.pdf
 texte_source: ftp://example.org/valide.txt
 attribution: "Auteurs, Titre"

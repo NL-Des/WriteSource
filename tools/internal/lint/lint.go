@@ -168,7 +168,7 @@ func CheckTexte(relPath, content string, entries Entrees, now time.Time) []Issue
 		errf("frontmatter : %v", err)
 		return issues
 	}
-	for _, f := range []string{textes.FieldEntree, textes.FieldConvertiLe, textes.FieldAttribution, textes.FieldLicenceLien, textes.FieldModifications} {
+	for _, f := range []string{textes.FieldEntree, textes.FieldVersionDoc, textes.FieldConvertiLe, textes.FieldAttribution, textes.FieldLicenceLien, textes.FieldModifications} {
 		if fm.IsEmpty(f) {
 			errf("champ obligatoire manquant : `%s`", f)
 		}

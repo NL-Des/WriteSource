@@ -138,6 +138,7 @@ func TestCheckTextes(t *testing.T) {
 		"_textes/copyright.md":   {{Error, "hors de la liste blanche"}},
 		"_textes/nd-retouche.md": {{Error, "aucune retouche du texte n'est permise"}},
 		"_textes/sans-mentions.md": {
+			{Error, "champ obligatoire manquant : `version_document`"},
 			{Error, "champ obligatoire manquant : `attribution`"},
 			{Error, "champ obligatoire manquant : `licence_lien`"},
 			{Error, "champ obligatoire manquant : `modifications`"},
@@ -181,7 +182,7 @@ func TestCheckTextes(t *testing.T) {
 // TestSectionGeante : une section de plus de SeuilGeant caractères hors code
 // est signalée ; le même volume en bloc de code ne l'est pas.
 func TestSectionGeante(t *testing.T) {
-	fm := "---\nentree: 20-guides/x.md\npdf: https://exemple.fr/x.pdf\nattribution: A\nlicence_lien: https://exemple.fr/licence\nmodifications: format\nconverti_le: 2026-11-01\n---\n"
+	fm := "---\nentree: 20-guides/x.md\npdf: https://exemple.fr/x.pdf\nversion_document: v1\nattribution: A\nlicence_lien: https://exemple.fr/licence\nmodifications: format\nconverti_le: 2026-11-01\n---\n"
 	entries := Entrees{"20-guides/x.md": "CC-BY-4.0"}
 	prose := strings.Repeat("Une phrase de texte courant.\n", 2000)
 	got := CheckTexte("_textes/x.md", fm+"## 1. Court\n\nTexte.\n\n## 2. Long\n\n"+prose, entries, now)
@@ -197,7 +198,7 @@ func TestSectionGeante(t *testing.T) {
 func TestRelationsRFC(t *testing.T) {
 	entries := Entrees{"10-referentiels/rfc-1.md": "ietf-trust"}
 	fm := func(champs string) string {
-		return "---\nentree: 10-referentiels/rfc-1.md\ntexte_source: https://www.rfc-editor.org/rfc/rfc1.txt\n" + champs + "attribution: A\nlicence_lien: https://exemple.fr/licence\nmodifications: format\nconverti_le: 2026-11-01\n---\n## Abstract\n"
+		return "---\nentree: 10-referentiels/rfc-1.md\ntexte_source: https://www.rfc-editor.org/rfc/rfc1.txt\n" + champs + "version_document: v1\nattribution: A\nlicence_lien: https://exemple.fr/licence\nmodifications: format\nconverti_le: 2026-11-01\n---\n## Abstract\n"
 	}
 	if got := CheckTexte("_textes/rfc-1.md", fm("met_a_jour: [RFC 5288, RFC 6066]\nremplace: [RFC 7525]\n"), entries, now); len(got) != 0 {
 		t.Errorf("relations valides signalées : %v", got)
@@ -224,7 +225,7 @@ func TestEmpreintePDF(t *testing.T) {
 		{"texte_source: https://exemple.fr/x.txt", ok, true},
 	}
 	for _, c := range cas {
-		texte := "---\nentree: 20-guides/x.md\n" + c.source + "\nempreinte_pdf: " + c.empreinte + "\nattribution: A\nlicence_lien: https://exemple.fr/licence\nmodifications: format\nconverti_le: 2026-11-01\n---\n## A\n"
+		texte := "---\nentree: 20-guides/x.md\n" + c.source + "\nempreinte_pdf: " + c.empreinte + "\nversion_document: v1\nattribution: A\nlicence_lien: https://exemple.fr/licence\nmodifications: format\nconverti_le: 2026-11-01\n---\n## A\n"
 		got := CheckTexte("_textes/x.md", texte, entries, now)
 		if c.erreur != (len(got) == 1 && got[0].Severity == Error) || (!c.erreur && len(got) != 0) {
 			t.Errorf("%s / %s : %v", c.source, c.empreinte, got)

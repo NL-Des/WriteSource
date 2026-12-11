@@ -1,5 +1,6 @@
 ---
 entree: 10-referentiels/absent.md
+version_document: v1.0
 pdf: pas-une-url
 attribution: "Auteurs, Titre"
 licence_lien: pas-une-url
