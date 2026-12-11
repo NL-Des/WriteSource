@@ -42,7 +42,7 @@ Les textes emploient plusieurs formes pour une même notion, en français et en 
 | versionnage sémantique | numérotation MAJEUR.MINEUR.CORRECTIF | `semantic versioning`, `SemVer` | — |
 | gestion de versions | suivi de l'historique du code | `contrôle de version`, `version control` | — |
 | message de commit | description d'un commit | `commit message` | — |
-| demande de fusion | proposition de changement à relire et fusionner | `pull request`, `merge request` | « PR » et « MR » ne sont pas étendus (trop courts). |
+| demande de fusion | proposition de changement à relire et fusionner | `pull request`, `merge request`, `changelist`, `CL` | « CL » (changelist) est le terme du Google Code Review Guide, qui l'emploie partout : il est étendu, en mot entier seulement. « PR » et « MR » ne sont pas étendus (trop courts). |
 | test unitaire | test d'une unité isolée | `unit test` | — |
 | test d'intégration | test de plusieurs composants ensemble | `integration test` | — |
 | test de bout en bout | test du système complet, du point de vue de l'utilisateur | `end-to-end test` | « E2E » n'est pas étendu. |

@@ -55,7 +55,8 @@ Chaque format a son exemple de référence : la même petite source dans les qua
 ### Markdown
 Sources : SemVer, Keep a Changelog, Rust, TypeScript Handbook, Google Code Review Guide.
 - **Titres** : un titre souligné (`===` ou `---` sous le texte, style setext) devient un titre `##`, au niveau qu'impose la règle du [Corps](#corps). Les titres `#` sont décalés d'autant.
-- **À retirer** : le front matter du générateur de site (`---` ou `+++` en tête), les inclusions et balises du générateur (`{% include %}`, `{{< shortcode >}}`), les menus et liens de navigation (« Next », « Back to top »).
+- **À retirer** : le front matter du générateur de site (`---` ou `+++` en tête), les inclusions et balises du générateur (`{% include %}`, `{{< shortcode >}}`), les attributs Kramdown ou Pandoc en fin de titre (`## Introduction {#intro}` devient `## Introduction` ; `write controle` les ignore aussi dans la source), les ancres HTML d'anciens permaliens (`<a id="…"></a>`), les menus et liens de navigation (« Next », « Back to top »).
+- **Source en plusieurs pages** (Code Review Guide) : les pages sont réunies en un seul texte, dans l'ordre de lecture. Le titre de chaque page est décalé selon sa place dans la source (une page d'index devient `##`, ses pages `###`), et ses sous-titres d'autant. Les liens entre pages deviennent des liens vers la section correspondante du texte. Le second exemple complet est `_textes/google-code-review-guide.md`.
 - **Listes numérotées** : une liste écrite `1.`, `1.`, `1.` est numérotée explicitement (`1.`, `2.`, `3.`). Le rendu est le même, et la règle devient citable par son numéro.
 - **À garder tel quel** : les retours à la ligne des paragraphes, les liens externes, le HTML inclus quand il porte du contenu (tableaux, `<details>`).
 - Espaces de fin de ligne retirées.

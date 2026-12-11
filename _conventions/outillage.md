@@ -75,11 +75,11 @@ gofmt -l . && go vet ./... && go test -race ./...   # vérifications et tests (s
 | Annexe des RFC | « Annexe CyberSource — Exigences BCP 14 » | « Annexe WriteSource — Exigences BCP 14 » |
 | Synonymes | vocabulaire de la sécurité | vocabulaire du métier de développeur |
 | Contrôle des textes convertis | — (seuls des PDF et des RFC) | `write controle` |
-| Jeu de référence | une vingtaine de requêtes sur le corpus | vide jusqu'au MVP |
+| Jeu de référence | une vingtaine de requêtes sur le corpus | requêtes du MVP, au moins une par usage, enrichies à chaque import |
 | Intégration continue | `.github/workflows/ci.yml` | même fichier, adapté à `write` |
 
 ## Feuille de route
 - **Étape 6.2** : copie et adaptation de l'outillage, contrôle de licence, filtres `usage` et `licence`. ✅
 - **Étape 6.3** : contrôle de la conversion (`write controle`), `version_document` obligatoire, premier texte converti (SemVer 2.0.0). ✅
-- **Étape 6.4** : jeu de requêtes de référence (au moins une par usage).
+- **Étape 6.4** : jeu de requêtes de référence (au moins une par usage) ; `write controle` ignore les attributs de générateur en fin de titre Markdown (`{#ancre}`). ✅
 - **Étape 6.9** : `write maj` centré sur les commits des dépôts sources, et skill `maj-docs`.

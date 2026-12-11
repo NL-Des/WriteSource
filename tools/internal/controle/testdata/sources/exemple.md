@@ -7,13 +7,13 @@ Guide d'exemple
 
 Texte d'introduction.
 
-## Introduction
+## Introduction {#intro}
 
 ```sh
 # pas un titre
 ```
 
-Règles
+Règles {#regles}
 ------
 
 ### Règle 1 : nommer clairement

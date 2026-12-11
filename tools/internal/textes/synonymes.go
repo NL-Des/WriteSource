@@ -19,7 +19,7 @@ var Synonymes = [][]string{
 	{"versionnage semantique", "semantic versioning", "semver"},
 	{"gestion de versions", "controle de version", "version control"},
 	{"message de commit", "commit message"},
-	{"demande de fusion", "pull request", "merge request"},
+	{"demande de fusion", "pull request", "merge request", "changelist", "cl"},
 	{"test unitaire", "unit test"},
 	{"test d'integration", "integration test"},
 	{"test de bout en bout", "end-to-end test"},

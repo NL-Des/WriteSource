@@ -46,7 +46,18 @@ var (
 	atxRe    = regexp.MustCompile(`^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$`)
 	setextRe = regexp.MustCompile(`^ {0,3}(=+|-+)[ \t]*$`)
 	fenceRe  = regexp.MustCompile("^ {0,3}(```|~~~)")
+	// attributRe : attribut de générateur en fin de titre (Kramdown, Pandoc :
+	// « {#ancre} », « {.classe} », « {: …} »). La conversion le retire : il
+	// ne fait pas partie du titre.
+	attributRe = regexp.MustCompile(`[ \t]*\{[#.:][^{}]*\}$`)
 )
+
+// texteTitre nettoie le texte d'un titre Markdown : espaces, « # » de
+// fermeture ATX et attribut de générateur.
+func texteTitre(s string) string {
+	s = strings.TrimSpace(strings.TrimRight(strings.TrimSpace(s), "#"))
+	return strings.TrimSpace(attributRe.ReplaceAllString(s, ""))
+}
 
 // titresMarkdown lit les titres ATX (« ## Titre ») et setext (titre souligné
 // de « === » ou « --- ») hors blocs de code délimités et hors front matter
@@ -71,7 +82,7 @@ func titresMarkdown(contenu string) []Titre {
 			continue
 		}
 		if m := atxRe.FindStringSubmatch(l); m != nil {
-			out = append(out, Titre{Niveau: len(m[1]), Texte: strings.TrimSpace(strings.TrimRight(m[2], "#"))})
+			out = append(out, Titre{Niveau: len(m[1]), Texte: texteTitre(m[2])})
 			continue
 		}
 		// Souligné setext : la ligne précédente est du texte (pas un titre ATX,
@@ -83,7 +94,7 @@ func titresMarkdown(contenu string) []Titre {
 				if m[1][0] == '-' {
 					niveau = 2
 				}
-				out = append(out, Titre{Niveau: niveau, Texte: strings.TrimSpace(prec)})
+				out = append(out, Titre{Niveau: niveau, Texte: texteTitre(prec)})
 			}
 		}
 	}
