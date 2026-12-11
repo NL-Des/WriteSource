@@ -37,6 +37,7 @@ Ces décisions sont à reporter dans `DECISIONS.md` (étape 6.0), avec leur cont
 | D6 | Démarrage | Un **MVP vertical** de trois sources, une par usage, de l'import au serveur MCP, puis une évaluation de l'utilité réelle avant d'étendre (étape 6.4) | Importer le lot 1 complet d'emblée ; commencer par les modèles |
 | D7 | Conversion des textes | Claude convertit en suivant `_conventions/textes-integraux.md`, avec une règle par format source (Markdown, reStructuredText, AsciiDoc, HTML), comme pour les PDF de CyberSource. L'outillage Go contrôle le résultat, il ne convertit pas | Convertisseur Go HTML vers Markdown (nouvelle dépendance, rST et AsciiDoc mal couverts) ; Pandoc en dépendance système |
 | D8 | Branches git | Tout le travail se fait directement sur `main`, sans branche par étape ; le §7 de `CLAUDE.md` est adapté en conséquence | Une branche par étape (`feat/…`, `docs/…`), fusionnée ensuite dans `main` |
+| D9 | RFC | WriteSource est **autonome** : les RFC utiles au développement y sont importées en intégral (une entrée `10-referentiels/rfc-N.md` et un texte `_textes/rfc-N.md`, comme dans CyberSource), même celles déjà présentes dans CyberSource. L'outillage garde le paquet `rfc` et l'outil MCP `exigences`. D3 reste valable pour les sources de sécurité | Importer seulement les RFC absentes de CyberSource (pas de doublon) ; renvois seulement, sans paquet `rfc` |
 
 ## 3. Sources retenues
 **Avertissement** : les licences indiquées sont **présumées** et n'ont pas encore été vérifiées en ligne. On vérifie chacune à l'import (étapes 6.4 et 6.5), sur la page de licence de la source, et on la consigne dans le champ `licence` de l'entrée. ⚠ signale une licence à confirmer en priorité ; si elle n'est pas ouverte, la source passe en *fiche seulement*.
@@ -44,7 +45,7 @@ Ces décisions sont à reporter dans `DECISIONS.md` (étape 6.0), avec leur cont
 Légende des modes d'import :
 - **Intégral** : texte converti en Markdown dans `_textes/`, consultable section par section.
 - **Fiche** : entrée avec frontmatter, lien et résumé rédigé à la main, sans copie du texte.
-- **Renvoi** : la source est déjà dans CyberSource ; la fiche WriteSource pointe vers elle.
+- **Renvoi** : la source de sécurité est dans CyberSource (D3) ; la fiche WriteSource pointe vers elle. Les RFC ne sont pas concernées (D9).
 
 ### 3.1 Pratiques transverses (lot 1, priorité haute)
 | Thème | Source | Lien | Licence présumée | Mode |
@@ -56,7 +57,17 @@ Légende des modes d'import :
 | Décisions | MADR (Markdown Architectural Decision Records) | https://adr.github.io/madr/ | MIT / CC0 ⚠ | Intégral |
 | Documentation | Diátaxis | https://diataxis.fr/ | CC BY-SA 4.0 | Intégral |
 | Architecture d'application | The Twelve-Factor App | https://12factor.net/ | ⚠ | Intégral ou fiche |
-| Vocabulaire normatif | RFC 2119 et RFC 8174 (MUST, SHOULD…) | https://www.rfc-editor.org/rfc/rfc2119 | IETF Trust | Renvoi |
+| Vocabulaire normatif | RFC 2119 et RFC 8174 (MUST, SHOULD…) | https://www.rfc-editor.org/rfc/rfc2119 | IETF Trust | Intégral (RFC, D9) |
+
+### 3.1 bis RFC utiles au développement (lot 1, D9)
+Liste initiale, à valider à l'import ; chaque RFC est vérifiée comme étant en vigueur (`write rfc --statut`). Licence : IETF Trust (voir `_conventions/licences.md`).
+
+| Thème | RFC |
+|---|---|
+| Vocabulaire normatif | 2119, 8174 |
+| HTTP et API | 9110 (sémantique HTTP), 9457 (Problem Details), 9205 (BCP 56, conception d'API HTTP), 8288 (Web Linking), 8820 (conception d'URI) |
+| Formats de données | 8259 (JSON), 6901 (JSON Pointer), 6902 (JSON Patch), 7396 (JSON Merge Patch), 9535 (JSONPath), 4180 (CSV), 3339 (dates), 9562 (UUID) |
+| Identifiants et encodages | 3986 (URI), 3629 (UTF-8), 4648 (Base64), 5234 (ABNF) |
 
 ### 3.2 Conception d'API (lot 1)
 | Source | Lien | Licence présumée | Mode |
@@ -65,7 +76,7 @@ Légende des modes d'import :
 | Google API Improvement Proposals (AIP) | https://google.aip.dev/ | ⚠ | Intégral ou fiche |
 | Microsoft REST API Guidelines | https://github.com/microsoft/api-guidelines | ⚠ | Intégral ou fiche |
 | OpenAPI Specification 3.1 | https://spec.openapis.org/oas/v3.1.0 | Apache 2.0 | Intégral |
-| RFC 9457 (Problem Details for HTTP APIs) et RFC 9110 (sémantique HTTP) | https://www.rfc-editor.org/rfc/rfc9457 | IETF Trust | Renvoi (les deux sont déjà dans CyberSource) |
+| RFC 9457 (Problem Details for HTTP APIs) et RFC 9110 (sémantique HTTP) | https://www.rfc-editor.org/rfc/rfc9457 | IETF Trust | Intégral (RFC, D9) |
 
 ### 3.3 Méthode et bilans d'étape (lot 1)
 | Source | Lien | Licence présumée | Mode |
@@ -152,7 +163,7 @@ Elle reprend celle de CyberSource. Les dossiers propres à la cybersécurité (`
 | `30-langages/` | Guides de style et de conception, rangés par langage (`go-…`, `ts-…`, `python-…`, `rust-…`) |
 | `40-modeles/` | Gabarits prêts à l'emploi : fiche de décision (ADR), rétrospective, bilan d'étape, postmortem, checklist de relecture |
 | `50-ouvrages/` | Fiches de livres, de sites et de normes non redistribuables (SWEBOK et 3.7) |
-| `_textes/` | Textes intégraux convertis en Markdown |
+| `_textes/` | Textes intégraux convertis en Markdown ; les RFC y sont nommées `rfc-N.md`, leur entrée étant `10-referentiels/rfc-N.md` (convention de CyberSource, D9) |
 | `_templates/` | Modèles d'entrée (frontmatter pré-rempli) |
 | `_conventions/` | Conventions, un fichier par tâche : `rangement.md`, `frontmatter.md`, `textes-integraux.md`, `lexique.md`, `outillage.md`, `licences.md` |
 | `tools/` | Outillage Go (lint, index, conversion, détection des mises à jour, serveur MCP) |
@@ -182,7 +193,7 @@ Il reprend les outils de CyberSource, renommés côté commande (`write` au lieu
 - `rechercher` : recherche classée par pertinence (BM25), filtres par domaines, type, langue, **usage** et **licence**.
 - `lire_entree` : une entrée complète.
 - `lire_texte` : sommaire puis section d'un texte intégral.
-- `exigences` : le garder pour les RFC renvoyées et l'étendre éventuellement aux règles des guides de style (voir la question Q2).
+- `exigences` : phrases MUST, SHOULD… des RFC importées dans WriteSource (D9) ; extension éventuelle aux règles des guides de style (voir la question Q2).
 - Lexique de synonymes français-anglais adapté au métier : « relecture » ⇄ « code review », « dette technique » ⇄ « technical debt », « journal des modifications » ⇄ « changelog »…
 
 ## 6. Étapes de développement
@@ -259,7 +270,7 @@ Tout le travail se fait sur `main` (D8). Chaque étape se termine par une vérif
 | Utilité | Requêtes de référence (au moins une par usage) qui renvoient la bonne entrée en tête ; essai en session réelle à la porte de décision du MVP (6.4) |
 | Catalogue | `write index` régénère `catalogue.md` sans erreur ni différence inattendue |
 | Serveur MCP | Dans Claude Code : `rechercher "code review"` renvoie le Google Code Review Guide ; `rechercher` avec `usage: bilan` renvoie les sources de méthode ; `lire_texte` sort une section de PEP 8 |
-| Renvois vers CyberSource | Chaque renvoi pointe vers une entrée qui existe dans CyberSource |
+| Renvois vers CyberSource | Chaque renvoi (sources de sécurité, D3) pointe vers une entrée qui existe dans CyberSource |
 
 ## 8. Questions ouvertes
 | # | Question | Option par défaut tant que ce n'est pas tranché |
@@ -267,7 +278,7 @@ Tout le travail se fait sur `main` (D8). Chaque étape se termine par une vérif
 | Q1 | ~~Importer en texte intégral les livres sous licence CC BY-NC-ND ?~~ **Tranchée** : oui, la conversion de format est permise par les licences CC (D2), sans retouche du texte | Intégral (verbatim) |
 | Q2 | Étendre l'outil `exigences` aux règles des guides de style (« Do / Don't », « should / should not ») ? | Non : `exigences` reste limité aux RFC |
 | Q3 | Faut-il des traductions françaises (SemVer, Conventional Commits et Keep a Changelog en ont), ou seulement la version originale ? | Version originale, plus la traduction officielle quand elle existe |
-| Q4 | ~~Faut-il ajouter les RFC 9457 et 9110 à CyberSource ?~~ **Tranchée** : elles y sont déjà, comme les RFC 2119 et 8174 | Renvoi |
+| Q4 | ~~Où placer les RFC utiles au développement ?~~ **Tranchée par D9** : importées en intégral dans WriteSource, même si CyberSource les contient déjà | Intégral |
 | Q5 | ~~Les licences NC (non commerciales) entrent-elles dans la liste blanche ?~~ **Tranchée** : oui, le dépôt n'a pas d'usage commercial | Intégral |
 | Q6 | Pour l'outillage (D4) : copier celui de CyberSource, ou garder un seul binaire paramétré par un fichier de configuration propre à chaque dépôt (deux serveurs MCP, un seul code) ? | Copie, comme le prévoit D4 |
 | Q7 | Couvrir aussi la CI, les conteneurs (Dockerfile) et le SQL ? | Non, à revoir après le lot 1 |
@@ -280,6 +291,7 @@ Tout le travail se fait sur `main` (D8). Chaque étape se termine par une vérif
 | Base peu utilisée par l'IA | Effort d'import sans bénéfice : l'IA connaît déjà beaucoup de ces sources | Porte de décision du MVP (6.4) ; requêtes de référence |
 | Divergence entre l'outillage de WriteSource et celui de CyberSource | Double maintenance | Noter les écarts dans `_conventions/outillage.md` ; factoriser plus tard (suggestion S3) |
 | Retouche involontaire d'un texte ND lors de la conversion | Œuvre dérivée, interdite par la licence | Règle « aucune retouche » dans `_conventions/textes-integraux.md` ; contrôle de conversion (6.3) ; lint sur la mention `format uniquement` |
+| Textes RFC divergents entre WriteSource et CyberSource (D9) | Deux versions d'une même RFC, l'une obsolète | `write rfc --statut` et `write maj` dans WriteSource, `cyber maj` dans CyberSource ; même convention de conversion |
 | Base trop volumineuse (MDN, WCAG) | Recherche bruitée, contexte de l'IA saturé | Importer une sélection de chapitres ; s'appuyer sur la lecture section par section |
 
 ## 10. Suggestions
