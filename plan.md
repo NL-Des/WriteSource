@@ -226,9 +226,16 @@ Tout le travail se fait sur `main` (D8). Chaque étape se termine par une vérif
 - Partir d'un **clone local du dépôt source** plutôt que d'un aspirateur de site : une seule récupération, et la mise à jour se fait par `git pull`.
 - Aucune nouvelle dépendance.
 - **Terminé quand** : un texte converti a un sommaire propre, passe le contrôle, et `lire_texte` en sort une section.
+- **État : terminée le 2026-12-11.**
+  - Règles par format rédigées dans `_conventions/textes-integraux.md`, avec un exemple de référence par format (`tools/internal/controle/testdata/`).
+  - Contrôle : commande `write controle <nom> <fichier source>…`, qui compare les titres du texte à ceux de la source (Markdown, reStructuredText, AsciiDoc, HTML).
+  - `version_document` obligatoire pour tout texte intégral (vérifié par `write lint`).
+  - Premier texte converti : SemVer 2.0.0 (`_textes/semver.md`, 17 sections, conforme à la source).
+  - Reste ouvert : faut-il donner un titre à chaque règle numérotée qui n'en a pas dans la source (les 11 règles de SemVer) ? `write controle` compterait alors des titres en trop.
 
 ### 6.4 MVP
 - Conformément à D6, une source par usage, de bout en bout : SemVer (code), Google Code Review Guide (relecture), un modèle de bilan d'étape dans `40-modeles/` (bilan).
+- SemVer est déjà importé (étape 6.3) : il reste à écrire les requêtes de référence qui le concernent.
 - Écrire un jeu de requêtes de référence, sur le modèle de `tools/internal/mcpserver/reference_test.go` de CyberSource, avec au moins une requête par usage.
 - **Porte de décision** : en session réelle, l'IA trouve-t-elle la bonne entrée et cite-t-elle la bonne section, mieux que sans la base ? Si non, revoir l'approche avant d'importer davantage.
 - **Terminé quand** : les requêtes de référence passent, et l'essai en session est concluant.
