@@ -4,7 +4,7 @@ Base de connaissances **locale** sur les bonnes pratiques du métier de dévelop
 
 Les sources sont importées et converties en Markdown **une fois pour toutes**. On les consulte ensuite hors ligne, sans appel réseau. Le réseau ne sert plus qu'à vérifier, de temps en temps, si une source a été mise à jour.
 
-> **État** : squelette et outillage en place (étapes 6.0 à 6.2 de [plan.md](plan.md)). Aucune source n'est encore importée.
+> **État** : MVP réalisé (étape 6.4 de [plan.md](plan.md)), en attente de la porte de décision. Trois entrées : Semantic Versioning 2.0.0, Google Code Review Developer Guide et un modèle de bilan d'étape.
 
 ## Usages
 | Usage | Valeur du champ `usage` | Exemples de sources |

@@ -239,6 +239,13 @@ Tout le travail se fait sur `main` (D8). Chaque étape se termine par une vérif
 - Écrire un jeu de requêtes de référence, sur le modèle de `tools/internal/mcpserver/reference_test.go` de CyberSource, avec au moins une requête par usage.
 - **Porte de décision** : en session réelle, l'IA trouve-t-elle la bonne entrée et cite-t-elle la bonne section, mieux que sans la base ? Si non, revoir l'approche avant d'importer davantage.
 - **Terminé quand** : les requêtes de référence passent, et l'essai en session est concluant.
+- **État : réalisée le 2026-12-11, en attente de la porte de décision.**
+  - Google Code Review Developer Guide importé (`20-guides/google-code-review-guide.md`, licence CC BY 3.0 vérifiée dans le `LICENSE` du dépôt) : les 13 pages de `review/` en un seul texte, 89 titres, conforme à la source.
+  - Modèle `40-modeles/bilan-etape.md`, calé sur le compte rendu de fin de tâche de `CLAUDE.md`.
+  - Requêtes de référence : 9 requêtes, au moins deux par usage, dans `tools/internal/mcpserver/reference_test.go`.
+  - Lexique : « CL » et « changelist » ajoutés comme variantes de « demande de fusion » (terme du Code Review Guide).
+  - `write controle` ignore les attributs de générateur en fin de titre (`{#ancre}`), présents dans les sources Jekyll.
+  - Reste : l'essai en session réelle (porte de décision), à faire par le propriétaire du projet.
 
 ### 6.5 Lot d'import 1 : pratiques transverses, API, méthode, qualité, tests
 - Pour chaque source des sections 3.1 à 3.4 et 3.9 : vérifier la licence, créer l'entrée, convertir le texte si la licence le permet, renseigner `verifie_le`.
@@ -255,12 +262,12 @@ Tout le travail se fait sur `main` (D8). Chaque étape se termine par une vérif
 - **Terminé quand** : chaque texte intégral passe le contrôle de conversion et le lint avec sa licence NC ou ND ; chaque fiche passe le lint avec `licence: copyright` ou la licence correspondante.
 
 ### 6.8 Modèles de travail
-- Le modèle de bilan d'étape est déjà rédigé au MVP (6.4).
+- Le modèle de bilan d'étape est déjà rédigé au MVP (6.4) : c'est un **compte rendu** (fait, vérifié, écarts au plan, décisions). La rétrospective reste un modèle distinct, centré sur la façon de travailler (ce qui a marché, ce qui a coincé, actions) ; elle peut s'appuyer sur un bilan, sans le répéter.
 - Rédiger dans `40-modeles/` les autres gabarits, chacun lié à ses sources :
   - fiche de décision (ADR), d'après MADR ;
-  - rétrospective, d'après le Scrum Guide et Retromat ;
+  - rétrospective, d'après le Scrum Guide et Retromat, distincte du bilan d'étape (voir ci-dessus) ;
   - postmortem, d'après SRE ;
-  - bilan d'étape, avec indicateurs DORA et qualité ISO 25010 ;
+  - bilan d'étape : ajouter au modèle existant les indicateurs DORA et de qualité ISO 25010 ;
   - checklist de relecture, d'après le Google Code Review Guide et Conventional Comments.
 - **Terminé quand** : chaque modèle est utilisable tel quel et cite ses sources.
 
