@@ -1,0 +1,9 @@
+# Go
+tools/bin/
+*.exe
+
+# Copies locales des sources (RFC, PDF), non versionnées
+_cache/
+
+# Divers
+.DS_Store

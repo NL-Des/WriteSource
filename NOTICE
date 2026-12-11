@@ -1,0 +1,27 @@
+WriteSource
+===========
+
+Ce dépôt réunit deux sortes de contenus, sous des licences différentes.
+
+1. Outillage et documents propres au projet
+   Le code de tools/, les conventions (_conventions/), les modèles d'entrée
+   (_templates/), les gabarits de 40-modeles/ et les documents de la racine.
+   Licence : à définir (aucune licence n'est encore accordée).
+   L'outillage est dérivé de celui de CyberSource, du même auteur.
+
+2. Textes intégraux (_textes/)
+   Chaque texte est une conversion en Markdown d'une œuvre de tiers. Il reste
+   sous la licence de cette œuvre, indiquée par le champ `licence` de son
+   entrée, avec dans son propre frontmatter :
+   - attribution   : auteurs et titre de l'œuvre ;
+   - licence_lien  : texte de la licence ;
+   - modifications : changements apportés (« format uniquement » pour une
+                     licence sans modification, ND).
+   Une œuvre sous licence CC BY-SA reste sous CC BY-SA, une œuvre sous licence
+   NC (pas d'utilisation commerciale) reste réservée à un usage non commercial.
+
+3. Fiches (entrées sans texte intégral)
+   Une fiche contient seulement un lien et un court résumé rédigé à la main ;
+   elle ne reproduit pas l'œuvre qu'elle décrit.
+
+Règles détaillées : _conventions/licences.md.
