@@ -1,0 +1,20 @@
+= Guide d'exemple
+:toc:
+
+Texte d'introduction.
+
+== Introduction
+
+----
+= pas un titre
+----
+
+// == pas un titre non plus
+
+== Règles
+
+=== Règle 1 : nommer clairement
+
+=== Règle 2 : tester
+
+== Annexe

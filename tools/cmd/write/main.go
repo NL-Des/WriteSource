@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"writesource/tools/internal/controle"
 	"writesource/tools/internal/index"
 	"writesource/tools/internal/lint"
 	"writesource/tools/internal/maj"
@@ -30,6 +31,7 @@ Commandes :
   index    génère catalogue.md (lecture humaine)
   mcp      sert la base à une IA via le protocole MCP (stdio, lecture seule)
   rfc      convertit les RFC (rfcN.txt) des entrées IETF en textes intégraux
+  controle compare les titres d'un texte converti à ceux de sa source
   maj      signale les documents officiels modifiés depuis leur conversion (réseau)
 
 « write <commande> -h » affiche les options d'une commande.
@@ -50,6 +52,8 @@ func main() {
 		code = runMCP(os.Args[2:], os.Stderr)
 	case "rfc":
 		code = runRFC(os.Args[2:], os.Stderr)
+	case "controle":
+		code = runControle(os.Args[2:], os.Stdout, os.Stderr)
 	case "maj":
 		code = runMaj(os.Args[2:], os.Stdout, os.Stderr, nil)
 	case "-h", "--help", "help":
@@ -203,6 +207,42 @@ func runRFC(args []string, stderr io.Writer) int {
 	o := rfc.Options{Source: *source, Sortie: *sortie, Force: *force, Numeros: nums, Now: time.Now()}
 	if err := rfc.Run(dir, o, stderr); err != nil {
 		fmt.Fprintln(stderr, "erreur :", err)
+		return 1
+	}
+	return 0
+}
+
+// runControle compare les titres de _textes/<nom>.md à ceux de ses fichiers
+// source ; code 1 si leur nombre diffère.
+func runControle(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("controle", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintln(stderr, "Utilisation : write controle <nom> <fichier source>…")
+		fmt.Fprintln(stderr, "Compare les titres de _textes/<nom>.md à ceux des fichiers source (.md, .rst, .adoc, .html), lus dans l'ordre donné. Le titre du document n'est pas compté.")
+		fs.PrintDefaults()
+	}
+	root := fs.String("root", "", rootHelp)
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if fs.NArg() < 2 {
+		fs.Usage()
+		return 2
+	}
+	dir, err := resolveRoot(*root)
+	if err != nil {
+		fmt.Fprintln(stderr, "erreur :", err)
+		return 1
+	}
+	nom := fs.Arg(0)
+	res, err := controle.Verifier(dir, nom, fs.Args()[1:])
+	if err != nil {
+		fmt.Fprintln(stderr, "erreur :", err)
+		return 1
+	}
+	res.Ecrire(stdout, strings.TrimSuffix(nom, ".md"))
+	if !res.Conforme() {
 		return 1
 	}
 	return 0

@@ -145,3 +145,28 @@ func TestMajOptions(t *testing.T) {
 		t.Errorf("code %d\n%s%s", code, out.String(), errb.String())
 	}
 }
+
+// TestControle : codes de sortie de write controle (0 conforme, 1 écart ou
+// erreur, 2 usage).
+func TestControle(t *testing.T) {
+	const (
+		depotControle = "../../internal/controle/testdata/repo"
+		sourceMD      = "../../internal/controle/testdata/sources/exemple.md"
+	)
+	for _, c := range []struct {
+		args []string
+		code int
+		frag string
+	}{
+		{[]string{"--root", depotControle, "exemple", sourceMD}, 0, "exemple : 5 titres dans la source, 5 dans le texte : conforme"},
+		{[]string{"--root", depotControle, "incomplet", sourceMD}, 1, "NON CONFORME"},
+		{[]string{"--root", depotControle, "absent", sourceMD}, 1, "texte introuvable"},
+		{[]string{"--root", depotControle, "exemple"}, 2, "Utilisation"},
+	} {
+		var out, errb bytes.Buffer
+		code := runControle(c.args, &out, &errb)
+		if code != c.code || !strings.Contains(out.String()+errb.String(), c.frag) {
+			t.Errorf("%v : code %d (attendu %d)\n%s%s", c.args, code, c.code, out.String(), errb.String())
+		}
+	}
+}
