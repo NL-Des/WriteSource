@@ -22,6 +22,13 @@ func TestAvecSynonymes(t *testing.T) {
 	if r := Analyser(`"politique de dette technique"`, true); len(r.Termes) != 1 || r.Termes[0].Alternatives != nil || r.Synonymes != nil {
 		t.Errorf("expression partielle : %+v", r)
 	}
+	// Versionnage et relecture : la forme française trouve le terme anglais
+	// des textes (SemVer, Google Code Review Guide).
+	for q, forme := range map[string]string{"version majeure": "major version", "vitesse": "speed", "rupture de compatibilité": "backwards incompatible"} {
+		if r := Analyser(q, true); len(r.Termes) != 1 || !Exacte(forme).trouveDans(Fold(strings.Join(r.Synonymes, " "))) {
+			t.Errorf("%s : synonymes %q, attendu %q", q, r.Synonymes, forme)
+		}
+	}
 	if r := Analyser("dette technique", false); r.Synonymes != nil || len(r.Termes) != 2 {
 		t.Errorf("sans synonymes : %+v", r)
 	}

@@ -30,7 +30,7 @@ const (
 
 // Query regroupe les filtres de recherche ; un filtre vide est ignoré.
 type Query struct {
-	Texte    string   `json:"texte,omitempty" jsonschema:"mots à chercher (sans casse ni accents) dans le titre, l'organisme, le chemin et le texte ; tous doivent être présents, sauf les mots vides (de, la, les…) hors guillemets, ignorés et signalés dans ignores ; une expression entre guillemets est cherchée telle quelle, en mots entiers, pluriel en « s » toléré (ex. \"dette technique\" trouve aussi « dettes techniques » ; \"test\" ne trouve pas testing) ; résultats classés par pertinence"`
+	Texte    string   `json:"texte,omitempty" jsonschema:"mots à chercher (sans casse ni accents) dans le titre, l'organisme, le chemin et le texte ; tous doivent être présents (si aucun résultat ne les contient tous, repli sur ceux qui en contiennent au moins un, signalé par repli), sauf les mots vides (de, la, les…) hors guillemets, ignorés et signalés dans ignores ; une expression entre guillemets est cherchée telle quelle, en mots entiers, pluriel en « s » toléré (ex. \"dette technique\" trouve aussi « dettes techniques » ; \"test\" ne trouve pas testing) ; résultats classés par pertinence"`
 	Domaines []string `json:"domaines,omitempty" jsonschema:"au moins un de ces domaines (ex. revue, tests, api, formats, langage-go)"`
 	Type     string   `json:"type,omitempty" jsonschema:"guide, referentiel, style (guide de style d'un langage), modele (gabarit) ou ouvrage (fiche d'un livre ou d'un site sous copyright)"`
 	Usage    string   `json:"usage,omitempty" jsonschema:"code (aide à l'écriture du code), relecture (relecture de code) ou bilan (bilans d'étape, rétrospectives)"`
@@ -94,6 +94,9 @@ type SearchResult struct {
 	Ignores []string `json:"ignores,omitempty"`
 	// Synonymes liste les formes ajoutées à la requête.
 	Synonymes []string `json:"synonymes,omitempty"`
+	// Repli signale qu'aucun résultat ne contenait tous les mots : les
+	// listes concernées contiennent alors les résultats qui en ont au moins un.
+	Repli string `json:"repli,omitempty"`
 	// Tronque signale d'autres résultats ; Suite dit comment les obtenir.
 	Tronque bool   `json:"tronque,omitempty"`
 	Suite   string `json:"suite,omitempty"`
@@ -150,17 +153,15 @@ func Search(root string, q Query) (SearchResult, error) {
 		docs[i] = textes.Doc{Titre: textes.Fold(e.Titre), Meta: textes.Fold(e.Organisme + "\n" + e.Chemin), Corps: textes.Fold(e.Texte)}
 	}
 	c := textes.NewCorpus(words, docs)
-	type note struct {
-		e     index.Entry
-		score float64
+	// Repli possible seulement avec plusieurs termes : avec un seul, la
+	// recherche stricte et le repli donnent le même résultat.
+	repliPossible := len(words) > 1
+	var replis []string
+	trouvees := noter(c, eligibles, docs, textes.TousLesMots)
+	if len(trouvees) == 0 && repliPossible {
+		trouvees = noter(c, eligibles, docs, textes.AuMoinsUnMot)
+		replis = append(replis, "les entrées")
 	}
-	var trouvees []note
-	for i, e := range eligibles {
-		if c.Correspond(docs[i]) {
-			trouvees = append(trouvees, note{e, c.Score(docs[i]) * bonus(e.Source)})
-		}
-	}
-	sort.SliceStable(trouvees, func(i, j int) bool { return trouvees[i].score > trouvees[j].score })
 
 	res := SearchResult{Total: len(trouvees), Resultats: []Summary{}, Ignores: req.Ignores, Synonymes: req.Synonymes}
 	rels, err := textes.Relations(root)
@@ -183,18 +184,47 @@ func Search(root string, q Query) (SearchResult, error) {
 			return SearchResult{}, err
 		}
 		txs = slices.DeleteFunc(txs, func(t textes.Texte) bool { _, ok := parChemin[t.Entree]; return !ok })
-		found := textes.Chercher(txs, words, func(t textes.Texte) float64 { return bonus(parChemin[t.Entree].Source) })
+		bonusTexte := func(t textes.Texte) float64 { return bonus(parChemin[t.Entree].Source) }
+		found := textes.Chercher(txs, words, textes.TousLesMots, bonusTexte)
+		if len(found) == 0 && repliPossible {
+			found = textes.Chercher(txs, words, textes.AuMoinsUnMot, bonusTexte)
+			replis = append(replis, "les sections des textes")
+		}
 		res.TotalTextes = len(found)
 		for _, r := range page(found, decalage, limite) {
 			res.Textes = append(res.Textes, TexteResult{Chemin: r.Chemin, Entree: r.Entree, SectionsTrouvees: r.Total, Sections: r.Sections})
 		}
 		suite = suite || decalage+limite < res.TotalTextes
 	}
+	if len(replis) > 0 {
+		res.Repli = "aucun résultat ne contient tous les mots : " + strings.Join(replis, " et ") +
+			" renvoyées contiennent au moins un des mots, les plus pertinentes en tête ; vérifier qu'elles répondent à la question, ou reformuler (mots du texte, souvent en anglais)"
+	}
 	if suite {
 		res.Tronque = true
 		res.Suite = fmt.Sprintf("d'autres résultats suivent : relancer avec decalage: %d, ou affiner (mots plus précis, type, domaines, source)", decalage+limite)
 	}
 	return res, nil
+}
+
+// noteEntree associe une entrée à son score de pertinence.
+type noteEntree struct {
+	e     index.Entry
+	score float64
+}
+
+// noter renvoie les entrées qui correspondent aux termes de c selon le mode,
+// de la plus pertinente à la moins pertinente. docs[i] est le document
+// de entrees[i].
+func noter(c textes.Corpus, entrees []index.Entry, docs []textes.Doc, mode textes.Mode) []noteEntree {
+	var out []noteEntree
+	for i, e := range entrees {
+		if c.Accepte(docs[i], mode) {
+			out = append(out, noteEntree{e, c.Score(docs[i]) * bonus(e.Source)})
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].score > out[j].score })
+	return out
 }
 
 // page renvoie la tranche [decalage, decalage+n) de list.
@@ -420,7 +450,7 @@ func New(root string) *mcp.Server {
 			"Certaines entrées ont un `texte_integral` (texte officiel ou RFC converti en Markdown, avec son `attribution` et sa `licence_lien` à citer) : `rechercher` avec `dans_textes` renvoie les sections qui contiennent les mots, " +
 			"et `lire_texte` donne le sommaire puis une section à la fois. Ne pas lire un texte entier quand une section suffit. " +
 			"Mettre une expression entre guillemets pour la chercher telle quelle, en mots entiers, pluriel en « s » toléré (\"dette technique\" trouve aussi « dettes techniques »). " +
-			"Les résultats sont classés par pertinence et paginés : si `tronque` est vrai, `suite` indique le `decalage` de la page suivante ; mieux vaut souvent affiner la recherche. " +
+			"Les résultats sont classés par pertinence et paginés : si `tronque` est vrai, `suite` indique le `decalage` de la page suivante ; mieux vaut souvent affiner la recherche. Si `repli` est présent, aucun résultat ne contenait tous les mots : vérifier que ceux renvoyés répondent à la question, ou reformuler avec les mots du texte (souvent en anglais). " +
 			"Les RFC (organisme IETF, entrées `10-referentiels/rfc-N.md`) sont celles en vigueur à leur conversion ; leur texte se termine par l'annexe " +
 			"« Annexe WriteSource — Exigences BCP 14 », qui reprend mot pour mot chaque phrase MUST, SHALL, SHOULD, REQUIRED ou RECOMMENDED (identifiants E1, E2…, avec sa section §N.N). " +
 			"L'outil `exigences` filtre ces phrases par niveau, section ou mots. Citer une exigence par sa RFC et sa section (ex. RFC 9110 §9.2.1). Avant de citer une RFC, regarder ses `relations` (dans `rechercher` et `lire_entree`) : " +
@@ -435,7 +465,7 @@ func New(root string) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "rechercher",
 		Title:       "Rechercher dans WriteSource",
-		Description: "Cherche des entrées de la base par texte (sans casse ni accents ; \"expression exacte\" entre guillemets, en mots entiers), domaines, type, usage, licence, source ou langue. Résultats classés par pertinence (sources officielles favorisées) et paginés : `limite` (défaut 20), `decalage`, `tronque` et `suite`. Sans filtre, liste toutes les entrées. Avec `dans_textes`, cherche aussi dans les textes intégraux et renvoie leurs sections les plus pertinentes. Les termes courants ont leurs synonymes français-anglais ajoutés (« relecture » ⇄ « code review »), listés dans `synonymes` ; `sans_synonymes` les désactive.",
+		Description: "Cherche des entrées de la base par texte (sans casse ni accents ; \"expression exacte\" entre guillemets, en mots entiers), domaines, type, usage, licence, source ou langue. Résultats classés par pertinence (sources officielles favorisées) et paginés : `limite` (défaut 20), `decalage`, `tronque` et `suite`. Sans filtre, liste toutes les entrées. Avec `dans_textes`, cherche aussi dans les textes intégraux et renvoie leurs sections les plus pertinentes. Les termes courants ont leurs synonymes français-anglais ajoutés (« relecture » ⇄ « code review »), listés dans `synonymes` ; `sans_synonymes` les désactive. Si aucun résultat ne contient tous les mots, la liste vide (entrées ou sections) est remplacée par celle des résultats qui en contiennent au moins un, et `repli` le signale.",
 		Annotations: ro("Rechercher dans WriteSource"),
 	}, func(_ context.Context, _ *mcp.CallToolRequest, q Query) (*mcp.CallToolResult, SearchResult, error) {
 		r, err := Search(root, q)

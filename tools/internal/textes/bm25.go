@@ -1,6 +1,9 @@
 package textes
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // Paramètres usuels de BM25.
 const (
@@ -70,6 +73,26 @@ func (c Corpus) Correspond(d Doc) bool {
 		}
 	}
 	return true
+}
+
+// Mode dit combien de termes un document doit contenir pour correspondre.
+type Mode int
+
+const (
+	// TousLesMots : chaque terme doit être présent (recherche normale).
+	TousLesMots Mode = iota
+	// AuMoinsUnMot : un terme suffit ; sert au repli quand la recherche
+	// stricte ne trouve rien. BM25 classe toujours en tête les documents qui
+	// contiennent le plus de termes, et les plus rares.
+	AuMoinsUnMot
+)
+
+// Accepte indique si d correspond aux termes selon le mode.
+func (c Corpus) Accepte(d Doc, m Mode) bool {
+	if m == TousLesMots {
+		return c.Correspond(d)
+	}
+	return slices.ContainsFunc(c.mots, d.contient)
 }
 
 // Score renvoie le score BM25 de d ; 0 sans mot.

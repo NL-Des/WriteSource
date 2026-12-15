@@ -58,7 +58,7 @@ gofmt -l . && go vet ./... && go test -race ./...   # vérifications et tests (s
 - **Jeu de requêtes de référence** (`tools/internal/mcpserver/reference_test.go`) : recherches sur le vrai corpus, avec les documents attendus dans les premiers rangs et la taille maximale des réponses. Il s'ignore tant que `_textes/` ne contient aucun texte ; depuis l'import de SemVer, il tourne sur le vrai corpus avec ses requêtes génériques, et sera rempli au MVP (étape 6.4), avec au moins une requête par usage.
 
 ## Serveur MCP
-- `rechercher` : recherche classée par pertinence (BM25), paginée ; filtres `domaines`, `type`, `usage`, `licence`, `source`, `langue` ; `dans_textes` cherche aussi dans les textes intégraux ; synonymes français-anglais.
+- `rechercher` : recherche classée par pertinence (BM25), paginée ; filtres `domaines`, `type`, `usage`, `licence`, `source`, `langue` ; `dans_textes` cherche aussi dans les textes intégraux ; synonymes français-anglais. Tous les mots doivent être présents ; si aucune entrée (ou aucune section) ne les contient tous, la liste est remplacée par celle des résultats qui en contiennent au moins un, et le champ `repli` le signale (pas de repli avec un seul terme).
 - `lire_entree` : une entrée complète (frontmatter, dont `usage` et `licence`, et texte).
 - `lire_texte` : sommaire puis section d'un texte intégral, avec `attribution`, `licence_lien` et `modifications`.
 - `exigences` : phrases MUST, SHOULD… de l'annexe d'exigences d'une RFC.
@@ -74,6 +74,7 @@ gofmt -l . && go vet ./... && go test -race ./...   # vérifications et tests (s
 | Liste de veille | `60-veille/sources.md`, ignorée par le lint | supprimée |
 | Annexe des RFC | « Annexe CyberSource — Exigences BCP 14 » | « Annexe WriteSource — Exigences BCP 14 » |
 | Synonymes | vocabulaire de la sécurité | vocabulaire du métier de développeur |
+| Recherche sans résultat | liste vide (tous les mots doivent être présents) | repli sur les résultats qui contiennent au moins un mot, signalé par `repli` (porte de décision du MVP, étape 6.4) |
 | Contrôle des textes convertis | — (seuls des PDF et des RFC) | `write controle` |
 | Jeu de référence | une vingtaine de requêtes sur le corpus | requêtes du MVP, au moins une par usage, enrichies à chaque import |
 | Intégration continue | `.github/workflows/ci.yml` | même fichier, adapté à `write` |
@@ -82,4 +83,5 @@ gofmt -l . && go vet ./... && go test -race ./...   # vérifications et tests (s
 - **Étape 6.2** : copie et adaptation de l'outillage, contrôle de licence, filtres `usage` et `licence`. ✅
 - **Étape 6.3** : contrôle de la conversion (`write controle`), `version_document` obligatoire, premier texte converti (SemVer 2.0.0). ✅
 - **Étape 6.4** : jeu de requêtes de référence (au moins une par usage) ; `write controle` ignore les attributs de générateur en fin de titre Markdown (`{#ancre}`). ✅
+- **Porte de décision 6.4** : repli de `rechercher` quand aucun résultat ne contient tous les mots ; synonymes du versionnage (version majeure, changement incompatible) et de la rapidité. ✅
 - **Étape 6.9** : `write maj` centré sur les commits des dépôts sources, et skill `maj-docs`.

@@ -266,6 +266,12 @@ func TestBM25(t *testing.T) {
 	if c.Correspond(docs[1]) || !c.Correspond(docs[0]) {
 		t.Error("Correspond : tous les mots doivent être présents")
 	}
+	if !c.Accepte(docs[1], AuMoinsUnMot) || c.Accepte(Doc{Corps: "rien"}, AuMoinsUnMot) {
+		t.Error("AuMoinsUnMot : un seul mot suffit, aucun ne suffit pas")
+	}
+	if c.Accepte(docs[1], TousLesMots) {
+		t.Error("TousLesMots : tous les mots doivent être présents")
+	}
 	// Le mot rare (tls) pèse plus que le mot présent partout (must).
 	if c.Score(docs[0]) <= c.Score(docs[1]) {
 		t.Errorf("score tls %.3f ≤ score must %.3f", c.Score(docs[0]), c.Score(docs[1]))
@@ -286,7 +292,7 @@ func TestChercherClassement(t *testing.T) {
 	mention := parse("_textes/a.md", "## 1. Divers\n\nUn mot sur TLS parmi beaucoup d'autres choses sans rapport, longuement décrites ici.\n")
 	sujet := parse("_textes/b.md", "## 3.1. TLS\n\nTLS : utiliser TLS 1.3.\n\n## 4. Autre\n\nRien.\n\n## 8. Normative References\n\nTLS TLS TLS.\n\n"+
 		"## Annexe WriteSource — Exigences BCP 14\n\n### §3.1 TLS\n\n- **E1** TLS MUST.\n")
-	r := Chercher([]Texte{mention, sujet}, Termes("tls"), nil)
+	r := Chercher([]Texte{mention, sujet}, Termes("tls"), TousLesMots, nil)
 	if len(r) != 2 || r[0].Chemin != "_textes/b.md" {
 		t.Fatalf("classement = %+v", r)
 	}
@@ -303,7 +309,7 @@ func TestChercherClassement(t *testing.T) {
 		t.Errorf("Total = %d, attendu 3 (avant dédoublonnage)", r[0].Total)
 	}
 	// Le bonus multiplie le score d'un texte.
-	r = Chercher([]Texte{mention, sujet}, Termes("tls"), func(tx Texte) float64 {
+	r = Chercher([]Texte{mention, sujet}, Termes("tls"), TousLesMots, func(tx Texte) float64 {
 		if tx.Chemin == "_textes/a.md" {
 			return 1000
 		}
@@ -312,8 +318,17 @@ func TestChercherClassement(t *testing.T) {
 	if r[0].Chemin != "_textes/a.md" {
 		t.Errorf("bonus ignoré : %+v", r)
 	}
-	if Chercher([]Texte{sujet}, nil, nil) != nil {
+	if Chercher([]Texte{sujet}, nil, TousLesMots, nil) != nil {
 		t.Error("sans mot : nil attendu")
+	}
+	// Repli : aucune section n'a les deux mots, celles qui en ont un sont
+	// renvoyées, la plus pertinente en tête.
+	if r := Chercher([]Texte{mention, sujet}, Termes("tls absent"), TousLesMots, nil); len(r) != 0 {
+		t.Errorf("strict : %+v", r)
+	}
+	r = Chercher([]Texte{mention, sujet}, Termes("tls absent"), AuMoinsUnMot, nil)
+	if len(r) != 2 || r[0].Chemin != "_textes/b.md" || r[0].Sections[0].Titre != "3.1. TLS" {
+		t.Errorf("repli : %+v", r)
 	}
 }
 

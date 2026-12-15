@@ -37,9 +37,14 @@ Les textes emploient plusieurs formes pour une même notion, en français et en 
 | relecture de code | examen d'un changement par un pair avant fusion | `revue de code`, `code review` | — |
 | relecture | examen d'un changement ou d'un document | `revue`, `review` | Forme courte, étendue seulement quand elle n'est pas suivie de « de code ». |
 | relecteur | personne qui relit | `reviewer` | — |
+| rapidité | délai de réponse, d'une relecture par exemple | `vitesse`, `speed` | « vitesse de relecture » trouve *Speed of Code Reviews*. Les adjectifs (« lent », « rapide ») ne sont pas étendus : la recherche se replie sur les autres mots. |
 | dette technique | coût futur des raccourcis pris aujourd'hui | `technical debt` | — |
 | journal des modifications | liste des changements notables par version | `changelog` | — |
 | versionnage sémantique | numérotation MAJEUR.MINEUR.CORRECTIF | `semantic versioning`, `SemVer` | — |
+| version majeure | numéro qui change lors d'un changement incompatible | `major version` | — |
+| version mineure | numéro qui change lors d'un ajout compatible | `minor version` | — |
+| version corrective | numéro qui change lors d'une correction compatible | `patch version` | « patch » seul n'est pas étendu (JSON Patch, correctif de code). |
+| changement incompatible | changement qui casse les utilisateurs d'une API | `rupture de compatibilité`, `breaking change`, `backwards incompatible` | SemVer emploie surtout « backwards incompatible ». |
 | gestion de versions | suivi de l'historique du code | `contrôle de version`, `version control` | — |
 | message de commit | description d'un commit | `commit message` | — |
 | demande de fusion | proposition de changement à relire et fusionner | `pull request`, `merge request`, `changelist`, `CL` | « CL » (changelist) est le terme du Google Code Review Guide, qui l'emploie partout : il est étendu, en mot entier seulement. « PR » et « MR » ne sont pas étendus (trop courts). |

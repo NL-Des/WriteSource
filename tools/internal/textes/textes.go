@@ -505,10 +505,10 @@ type Resultat struct {
 }
 
 // Chercher renvoie, pour chaque texte qui en contient, les sections (texte
-// propre, sans les sous-sections, titre compris) qui contiennent tous les
-// termes, classées par BM25 sur l'ensemble des sections de txs. bonus (nil
+// propre, sans les sous-sections, titre compris) qui correspondent aux
+// termes selon le mode, classées par BM25 sur l'ensemble des sections de txs. bonus (nil
 // accepté) multiplie le score d'un texte. Les termes viennent de Termes. Les textes sont triés par score décroissant, puis par chemin.
-func Chercher(txs []Texte, mots []Terme, bonus func(Texte) float64) []Resultat {
+func Chercher(txs []Texte, mots []Terme, mode Mode, bonus func(Texte) float64) []Resultat {
 	if len(mots) == 0 {
 		return nil
 	}
@@ -525,7 +525,7 @@ func Chercher(txs []Texte, mots []Terme, bonus func(Texte) float64) []Resultat {
 	parTexte := map[int]*Resultat{}
 	var ordre []int
 	for i, d := range docs {
-		if !c.Correspond(d) {
+		if !c.Accepte(d, mode) {
 			continue
 		}
 		t := txs[refs[i].t]
@@ -629,7 +629,7 @@ func sansDoublon(ms []Match) []Match {
 // Find renvoie les sections d'un seul texte qui contiennent tous les mots,
 // classées par pertinence (au plus MaxMatches).
 func (t Texte) Find(words []Terme) []Match {
-	r := Chercher([]Texte{t}, words, nil)
+	r := Chercher([]Texte{t}, words, TousLesMots, nil)
 	if len(r) == 0 {
 		return nil
 	}

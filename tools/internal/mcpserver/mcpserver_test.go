@@ -38,8 +38,23 @@ func TestSearch(t *testing.T) {
 		t.Errorf("filtres usage et licence : %+v", r)
 	}
 
-	if r, _ := Search(root, Query{Texte: "corps introuvable-xyz"}); r.Total != 0 {
-		t.Errorf("tous les mots doivent être présents : %+v", r)
+	// Recherche stricte d'abord : pas de repli quand tous les mots sont présents.
+	if r, _ := Search(root, Query{Texte: "corps test"}); r.Total == 0 || r.Repli != "" {
+		t.Errorf("recherche stricte : total %d, repli %q", r.Total, r.Repli)
+	}
+	// Aucun résultat ne contient tous les mots : repli signalé, sur les
+	// entrées qui en contiennent au moins un.
+	r, _ = Search(root, Query{Texte: "corps introuvable-xyz"})
+	if r.Total == 0 || r.Repli == "" {
+		t.Errorf("repli attendu : total %d, repli %q", r.Total, r.Repli)
+	}
+	// Un seul terme : le repli ne changerait rien, il n'a pas lieu.
+	if r, _ := Search(root, Query{Texte: "introuvable-xyz"}); r.Total != 0 || r.Repli != "" {
+		t.Errorf("un seul terme : total %d, repli %q", r.Total, r.Repli)
+	}
+	// Le repli respecte les filtres.
+	if r, _ := Search(root, Query{Texte: "corps introuvable-xyz", Usage: "bilan"}); r.Total != 0 {
+		t.Errorf("repli hors filtre : %+v", r)
 	}
 }
 

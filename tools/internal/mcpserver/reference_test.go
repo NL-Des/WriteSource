@@ -62,6 +62,7 @@ type casReference struct {
 	q       Query
 	entrees map[string]int // entrée attendue → rang maximal dans Resultats
 	textes  []attenduTexte
+	repli   bool // la recherche stricte ne trouve rien : repli signalé
 }
 
 // casReferences : au moins une requête par usage (code, relecture, bilan),
@@ -70,6 +71,13 @@ var casReferences = []casReference{
 	// Usage code : SemVer.
 	{nom: "code : versionnage sémantique (synonyme)", q: Query{Texte: "versionnage sémantique"},
 		entrees: map[string]int{"10-referentiels/semver.md": 1}},
+	// La fiche de SemVer, courte, n'a pas tous les mots : repli sur les
+	// entrées seulement, la section reste trouvée en recherche stricte.
+	{nom: "code : version majeure (synonyme)", q: Query{Texte: "incompatible API version majeure", DansTextes: true}, repli: true,
+		entrees: map[string]int{"10-referentiels/semver.md": 1},
+		textes:  []attenduTexte{{entree: "10-referentiels/semver.md", rang: 1, section: "Summary"}}},
+	{nom: "code : breaking change (synonyme)", q: Query{Texte: "breaking change", DansTextes: true},
+		textes: []attenduTexte{{entree: "10-referentiels/semver.md", rang: 1, section: "backwards incompatible"}}},
 	{nom: "code : dépréciation dans SemVer", q: Query{Texte: "deprecating", DansTextes: true},
 		textes: []attenduTexte{{entree: "10-referentiels/semver.md", rang: 1, premiere: "deprecating functionality"}}},
 	// Usage relecture : Google Code Review Guide.
@@ -83,6 +91,13 @@ var casReferences = []casReference{
 		textes: []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1, premiere: "Label comment severity"}}},
 	{nom: "relecture : demande de fusion (synonyme CL)", q: Query{Texte: "demande de fusion", DansTextes: true},
 		textes: []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1}}},
+	{nom: "relecture : vitesse de relecture (synonymes)", q: Query{Texte: "vitesse de relecture", DansTextes: true},
+		textes: []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1, section: "Speed of Code Reviews"}}},
+	{nom: "relecture : désaccord du développeur (repli)", q: Query{Texte: "pushback reviewer", DansTextes: true}, repli: true,
+		textes: []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1, premiere: "Handling pushback"}}},
+	{nom: "relecture : relecture lente (repli)", q: Query{Texte: "relecture lente", DansTextes: true}, repli: true,
+		entrees: map[string]int{"20-guides/google-code-review-guide.md": 1},
+		textes:  []attenduTexte{{entree: "20-guides/google-code-review-guide.md", rang: 1}}},
 	// Usage bilan : modèle de bilan d'étape.
 	{nom: "bilan : bilan d'étape", q: Query{Texte: "bilan d'étape"},
 		entrees: map[string]int{"40-modeles/bilan-etape.md": 1}},
@@ -102,6 +117,9 @@ func TestReferenceRecherche(t *testing.T) {
 				t.Fatal(err)
 			}
 			taille(t, c.nom, r)
+			if (r.Repli != "") != c.repli {
+				t.Errorf("repli = %q, attendu : %v", r.Repli, c.repli)
+			}
 			for chemin, max := range c.entrees {
 				rang := 0
 				for i, s := range r.Resultats {
